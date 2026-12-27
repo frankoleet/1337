@@ -1,22 +1,15 @@
 import { redirect } from "next/navigation";
-import { artworks } from "@/data/artworks";
-
-type LegacyArtworkPageProps = {
-  params: Promise<{
-    slug: string;
-  }>;
-};
+import { allArtworks } from "@/data/artworks";
 
 export function generateStaticParams() {
-  return artworks.map((artwork) => ({
-    slug: artwork.slug,
-  }));
+  return allArtworks.map(({ slug }) => ({ slug }));
 }
 
 export default async function LegacyArtworkPage({
   params,
-}: LegacyArtworkPageProps) {
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-
-  redirect(`/artwork/${slug}`);
+  redirect(`/artwork/${encodeURIComponent(slug)}`);
 }

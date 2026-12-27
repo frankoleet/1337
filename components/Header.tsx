@@ -1,82 +1,197 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { DirectionSwitch } from "./DirectionSwitch";
+import { ArtbufinLogo } from "./ArtbufinLogo";
+import { BrushStroke } from "./BrushStroke";
+import { Arrow } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
+import { SITE, digitalArtworks } from "@/data/artworks";
 
 const navigation = [
-  { label: "Работы", href: "/work" },
-  { label: "Обо мне", href: "/#about" },
-  { label: "Доставка", href: "/#delivery" },
-  { label: "Контакты", href: "tg://resolve?domain=ARTBUFIN" },
-];
+  { label: "О художнике", href: "/about", match: "about" },
+  { label: "Как купить", href: "/order", match: "order" },
+] as const;
 
-function isActiveLink(pathname: string, href: string) {
-  if (href === "/work") {
-    return (
-      pathname === "/work" ||
-      pathname.startsWith("/artwork/") ||
-      pathname.startsWith("/works/")
-    );
-  }
-
-  return pathname === href;
+function isNavActive(pathname: string, match: (typeof navigation)[number]["match"]) {
+  if (match === "about") return pathname.startsWith("/about");
+  if (match === "order") return pathname.startsWith("/order");
+  return false;
 }
 
 export function Header() {
   const pathname = usePathname();
+  const digital = pathname === "/digital" || digitalArtworks.some((item) => pathname === `/artwork/${item.slug}`);
+  const direction = digital ? "digital" :
+    pathname === "/" || pathname === "/painting" || pathname.startsWith("/artwork/") ? "painting" : undefined;
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const menuOpen = openPath === pathname;
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+
+  const closeMenu = () => setOpenPath(null);
+  const toggleMenu = () => setOpenPath((prev) => (prev === pathname ? null : pathname));
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const media = matchMedia("(min-width: 901px)");
+    function closeOnResize() {
+      if (media.matches) setOpenPath(null);
+    }
+    media.addEventListener("change", closeOnResize);
+    const behind = document.querySelectorAll<HTMLElement>("main, .site-footer");
+    behind.forEach((el) => { el.inert = true; });
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpenPath(null);
+        menuBtnRef.current?.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => {
+      media.removeEventListener("change", closeOnResize);
+      behind.forEach((el) => { el.inert = false; });
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="border-b border-[var(--border)]">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-5 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
-        <div className="flex items-center justify-between gap-6">
-          <Link
-            href="/"
-            className="text-2xl font-semibold tracking-[0.18em] text-[var(--foreground)]"
-            aria-label="Главная страница Artbufin"
-          >
-            Artbufin
-          </Link>
-          <a
-            href="tg://resolve?domain=ARTBUFIN"
-            className="inline-flex h-10 items-center justify-center border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)] md:hidden"
-          >
-            Забронировать
-          </a>
-        </div>
+    <>
+      <header className="site-header">
+        <div className="shell header-bar">
+          <div className="header-logo">
+            <ArtbufinLogo animate className="header-logo-mark" onNavigate={closeMenu} />
+          </div>
 
-        <div className="flex flex-col items-center gap-4 text-center md:flex-1 md:flex-row md:items-center md:justify-end md:gap-10 md:text-left">
-          <nav aria-label="Основная навигация">
-            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-[var(--muted)] md:justify-start">
-              {navigation.map((item) => {
-                const isActive = isActiveLink(pathname, item.href);
-
-                return (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`border-b pb-1 transition-colors hover:text-[var(--foreground)] ${
-                        isActive
-                          ? "border-[var(--foreground)] text-[var(--foreground)]"
-                          : "border-transparent text-[var(--muted)]"
-                      }`}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+          <nav className="desktop-nav" aria-label="Основная навигация">
+            <DirectionSwitch active={direction} />
+            {navigation.map((item) => {
+              const active = isNavActive(pathname, item.match);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-link ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <span>{item.label}</span>
+                  <BrushStroke variant="underline" className="nav-brush" />
+                </Link>
+              );
+            })}
           </nav>
 
-          <a
-            href="tg://resolve?domain=ARTBUFIN"
-            className="hidden h-10 items-center justify-center border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)] hover:bg-[var(--card)] md:inline-flex"
-          >
-            Забронировать
-          </a>
+          <div className="header-right-actions">
+            <ThemeToggle className="header-theme-desktop" />
+
+            <a
+              className="tg-header-link"
+              href={SITE.telegramContact}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="tg-label-desktop">Написать в Telegram</span>
+              <span className="tg-label-mobile">Написать</span>
+              <Arrow direction="up-right" className="tg-arrow" />
+            </a>
+
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className={`menu-btn ${menuOpen ? "is-open" : ""}`}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-drawer"
+              aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+              onClick={toggleMenu}
+            >
+              <span className="menu-line menu-line-top" aria-hidden="true" />
+              <span className="menu-line menu-line-bot" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div className="header-rule" aria-hidden="true" />
+      </header>
+
+      {/* Mobile full-paper navigation overlay */}
+      <div
+        id="mobile-drawer"
+        className={`mobile-drawer ${menuOpen ? "is-open" : ""}`}
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
+      >
+        <div className="mobile-drawer-inner">
+          <nav className="mobile-nav" aria-label="Мобильное меню">
+            <Link
+              href="/painting"
+              className={`mobile-nav-link ${direction === "painting" ? "is-active" : ""}`}
+              onClick={closeMenu}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span>Живопись</span>
+              <BrushStroke variant="short" className="mobile-nav-brush" />
+            </Link>
+            <Link
+              href="/digital"
+              className={`mobile-nav-link ${direction === "digital" ? "is-active" : ""}`}
+              onClick={closeMenu}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span>Цифровое искусство</span>
+              <BrushStroke variant="short" className="mobile-nav-brush" />
+            </Link>
+            <Link
+              href="/about"
+              className={`mobile-nav-link ${pathname.startsWith("/about") ? "is-active" : ""}`}
+              onClick={closeMenu}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span>О художнике</span>
+              <BrushStroke variant="short" className="mobile-nav-brush" />
+            </Link>
+            <Link
+              href="/order"
+              className={`mobile-nav-link ${pathname.startsWith("/order") ? "is-active" : ""}`}
+              onClick={closeMenu}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span>Как заказать</span>
+              <BrushStroke variant="short" className="mobile-nav-brush" />
+            </Link>
+          </nav>
+
+          <div className="mobile-drawer-footer">
+            <a
+              href={SITE.telegramContact}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mobile-tg-link"
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              Написать в Telegram <Arrow direction="up-right" />
+            </a>
+            <a
+              href={SITE.telegramChannel}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mobile-tg-sub"
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              Портфолио {SITE.channelHandle} <Arrow direction="up-right" />
+            </a>
+            <div className="mobile-theme-row">
+              <span>Оформление</span>
+              <ThemeToggle />
+            </div>
+          </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }

@@ -1,0 +1,13 @@
+.svg {
+  display: block;
+  height: var(--logo-h, 44px);
+  width: auto;
+  aspect-ratio: 236 / 67;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.dab {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}

@@ -1,58 +1,92 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/manrope";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/400-italic.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/lora/400.css";
+import "@fontsource/lora/500.css";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SITE } from "@/data/artworks";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || SITE.defaultSiteUrl;
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F2EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#171411" },
+  ],
+};
 
 export const metadata: Metadata = {
-  title: "Artbufin | Картины в единственном экземпляре",
-  description:
-    "Авторские картины и рисунки, созданные вручную. Каждая работа существует в одном экземпляре.",
+  metadataBase: new URL(siteUrl),
   icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  title: {
+    default: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    template: "%s | Artbufin",
+  },
+  description:
+    "Персональная галерея Artbufin: оригинальные картины маслом на холсте и цифровые иллюстрации на заказ.",
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "Artbufin",
+    title: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    description:
+      "Авторские картины маслом на холсте и цифровые иллюстрации на заказ.",
+    images: [
+      {
+        url: "/img/pic5.jpg",
+        width: 806,
+        height: 931,
+        alt: "Ветры Востока — картина Artbufin",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    description:
+      "Авторские картины маслом на холсте и цифровые иллюстрации на заказ.",
+    images: ["/img/pic5.jpg"],
   },
 };
 
+const initialThemeScript = `try {
+  if (localStorage.getItem("artbufin-theme") === "dark") {
+    document.documentElement.dataset.theme = "dark";
+  }
+} catch {}`;
+
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="ru"
-      data-theme="dark"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
+    <html lang="ru" data-theme="light" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-try {
-  var theme = localStorage.getItem("artbufin-theme") || "dark";
-  document.documentElement.setAttribute("data-theme", theme);
-} catch (_) {
-  document.documentElement.setAttribute("data-theme", "dark");
-}
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: initialThemeScript }} />
       </head>
-      <body>
+      <body id="top">
+        <a className="skip-link" href="#main">
+          Перейти к содержанию
+        </a>
+        <Header />
         {children}
-        <ThemeToggle />
+        <Footer />
       </body>
     </html>
   );
