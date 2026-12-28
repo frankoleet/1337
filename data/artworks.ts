@@ -322,10 +322,103 @@ export const paintings: Artwork[] = [
 ];
 
 /**
- * Digital artworks sourced from the artist's Telegram portfolio (https://t.me/mylportfolio).
+ * Digital artworks sourced from the artist's Telegram portfolio (https://t.me/mylportfolio)
+ * and recent works from https://t.me/pak_ginger_wind.
  * Displayed without decorative frames. Commissions are delivered electronically.
  */
 export const digitalArtworks: Artwork[] = [
+  makeDigital({
+    id: "dig-019",
+    slug: "ten-v-rukah",
+    title: "Тень в руках",
+    titleLines: ["Тень", "в руках"],
+    category: "Иллюстрации",
+    paletteColor: "#5E6B85",
+    sketch: "stylus",
+    year: 2026,
+    featured: true,
+    sortOrder: 1,
+    telegramPostUrl: "https://t.me/pak_ginger_wind/256",
+    description:
+      "Светлая фигура держит тёмный полупрозрачный силуэт на фоне бутылок и рукописной надписи «Смерть в алкоголизме». Резкий контраст света и чёрного фона.",
+    gallery: [
+      {
+        src: "/portfolio/pw-256-1.jpg",
+        alt: "Светлая фигура с видимыми рёбрами держит тёмный силуэт на чёрном фоне с надписью «Смерть в алкоголизме»",
+        width: 2000,
+        height: 2000,
+      },
+    ],
+  }),
+  makeDigital({
+    id: "dig-020",
+    slug: "bez-lica",
+    title: "Без лица",
+    titleLines: ["Без", "лица"],
+    category: "Портреты",
+    paletteColor: "#737A82",
+    sketch: "stylus",
+    year: 2026,
+    featured: true,
+    sortOrder: 2,
+    telegramPostUrl: "https://t.me/pak_ginger_wind/223",
+    description:
+      "Безликий светящийся силуэт в темноте с единственным ярким акцентом — тёмной улыбкой, растянутой металлическими расширителями.",
+    gallery: [
+      {
+        src: "/portfolio/pw-223-1.jpg",
+        alt: "Безликая белая светящаяся голова на чёрном фоне с красным ртом, растянутым металлическими расширителями",
+        width: 1067,
+        height: 1280,
+      },
+    ],
+  }),
+  makeDigital({
+    id: "dig-021",
+    slug: "nochnoe-okno",
+    title: "Ночное окно",
+    titleLines: ["Ночное", "окно"],
+    category: "Персонажи",
+    paletteColor: "#B8241C",
+    sketch: "stylus",
+    year: 2026,
+    featured: true,
+    sortOrder: 3,
+    telegramPostUrl: "https://t.me/pak_ginger_wind/222",
+    description:
+      "Рыжеволосый персонаж у тёмного окна в окружении обрывков надписей. Насыщенный красный цвет волос собирает на себе весь свет сцены.",
+    gallery: [
+      {
+        src: "/portfolio/pw-222-1.jpg",
+        alt: "Рыжеволосый персонаж в коричневой куртке у ночного окна с рукописными надписями",
+        width: 1280,
+        height: 960,
+      },
+    ],
+  }),
+  makeDigital({
+    id: "dig-022",
+    slug: "na-yazyke",
+    title: "На языке",
+    titleLines: ["На", "языке"],
+    category: "Иллюстрации",
+    paletteColor: "#B3429E",
+    sketch: "stylus",
+    year: 2025,
+    featured: true,
+    sortOrder: 4,
+    telegramPostUrl: "https://t.me/pak_ginger_wind/191",
+    description:
+      "Холодный синий профиль на чёрном фоне и маленькая неоново-розовая фигурка, светящаяся прямо на языке.",
+    gallery: [
+      {
+        src: "/portfolio/pw-191-1.jpg",
+        alt: "Профиль синего лица с открытым ртом и светящейся розовой фигуркой на языке",
+        width: 1280,
+        height: 1280,
+      },
+    ],
+  }),
   makeDigital({
     id: "dig-001",
     slug: "posledniy-luch",
@@ -334,8 +427,7 @@ export const digitalArtworks: Artwork[] = [
     category: "Портреты",
     paletteColor: "#B8422E",
     sketch: "stylus",
-    featured: true,
-    sortOrder: 1,
+    sortOrder: 5,
     telegramPostUrl: "https://t.me/mylportfolio/13",
     description:
       "Солнце почти скрылось за горизонтом, последний свет задержался в прядях волос. На втором кадре — первый линейный набросок портрета.",
@@ -352,8 +444,7 @@ export const digitalArtworks: Artwork[] = [
     category: "Иллюстрации",
     paletteColor: "#2B6478",
     sketch: "stylus",
-    featured: true,
-    sortOrder: 2,
+    sortOrder: 6,
     telegramPostUrl: "https://t.me/mylportfolio/35",
     description:
       "Лучи света пробиваются сквозь толщу воды. Вокруг пловца замыкается круг морских обитателей.",
@@ -369,8 +460,7 @@ export const digitalArtworks: Artwork[] = [
     category: "Иллюстрации",
     paletteColor: "#B46927",
     sketch: "stylus",
-    featured: true,
-    sortOrder: 3,
+    sortOrder: 7,
     telegramPostUrl: "https://t.me/mylportfolio/36",
     description:
       "Три остановки в пути маленького героя: закат над горами, огни городских улиц и тихая поляна в лесу.",
@@ -388,8 +478,7 @@ export const digitalArtworks: Artwork[] = [
     category: "Персонажи",
     paletteColor: "#6F537B",
     sketch: "stylus",
-    featured: true,
-    sortOrder: 4,
+    sortOrder: 8,
     telegramPostUrl: "https://t.me/mylportfolio/32",
     description:
       "Луна за спиной образует ровный круг, в её холодном свете выделяется красный бант.",
@@ -403,7 +492,7 @@ export const digitalArtworks: Artwork[] = [
     title: "По спирали",
     category: "Иллюстрации",
     paletteColor: "#1E6B74",
-    sortOrder: 5,
+    sortOrder: 9,
     telegramPostUrl: "https://t.me/mylportfolio/29",
     description:
       "Вид на стаю дельфинов сверху. С высоты волны собираются в узор, а движение стаи — в спираль.",
@@ -417,7 +506,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Кукла",
     category: "Персонажи",
     paletteColor: "#4C5E78",
-    sortOrder: 6,
+    sortOrder: 10,
     telegramPostUrl: "https://t.me/mylportfolio/27",
     description:
       "В тёмной комнате едва читаются старые обои. Свет падает только на светлые локоны и ткань платья.",
@@ -431,7 +520,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Чудеса воды",
     category: "Иллюстрации",
     paletteColor: "#6B4D7A",
-    sortOrder: 7,
+    sortOrder: 11,
     telegramPostUrl: "https://t.me/mylportfolio/28",
     description:
       "Изгибы щупалец повторяют движение воды. На синем фоне цвет уходит в фиолетовый и розовый.",
@@ -445,7 +534,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Сюрприз",
     category: "Персонажи",
     paletteColor: "#A84A2C",
-    sortOrder: 8,
+    sortOrder: 12,
     telegramPostUrl: "https://t.me/mylportfolio/33",
     description: "Коробка с игрушками глазами того, кто только что открыл крышку.",
     gallery: [
@@ -458,7 +547,7 @@ export const digitalArtworks: Artwork[] = [
     title: "За горизонт",
     category: "Иллюстрации",
     paletteColor: "#3A4982",
-    sortOrder: 9,
+    sortOrder: 13,
     telegramPostUrl: "https://t.me/mylportfolio/7",
     description:
       "Один и тот же вид с носа корабля в разное время суток: днём и в сумерках.",
@@ -474,7 +563,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Не отводи взгляд",
     category: "Портреты",
     paletteColor: "#3B5B7C",
-    sortOrder: 10,
+    sortOrder: 14,
     telegramPostUrl: "https://t.me/mylportfolio/10",
     description:
       "Тёмные волосы и ладони обрамляют лицо. У портрета два кадра — общий план и крупный акцент на глазах.",
@@ -489,7 +578,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Секрет",
     category: "Персонажи",
     paletteColor: "#3E5C80",
-    sortOrder: 11,
+    sortOrder: 15,
     telegramPostUrl: "https://t.me/mylportfolio/34",
     description: "Два профиля почти соприкасаются в паузе перед коротким шёпотом.",
     gallery: [
@@ -502,7 +591,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Равновесие",
     category: "Персонажи",
     paletteColor: "#6A5A4D",
-    sortOrder: 12,
+    sortOrder: 16,
     telegramPostUrl: "https://t.me/mylportfolio/31",
     description:
       "Точка опоры — одна ладонь. Свободная рубашка продолжает движение, хотя фигура уже застыла.",
@@ -516,7 +605,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Два силуэта",
     category: "Персонажи",
     paletteColor: "#456B52",
-    sortOrder: 13,
+    sortOrder: 17,
     telegramPostUrl: "https://t.me/mylportfolio/15",
     description:
       "Два разных костюма: многоярусная юбка и пышные рукава против плавных линий и высокого воротника.",
@@ -531,7 +620,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Отражение",
     category: "Портреты",
     paletteColor: "#7C2A2A",
-    sortOrder: 14,
+    sortOrder: 18,
     telegramPostUrl: "https://t.me/mylportfolio/17",
     description:
       "Второй силуэт повторяет жест героини с опозданием. Две цветовые версии — бордовая и графитовая.",
@@ -547,7 +636,7 @@ export const digitalArtworks: Artwork[] = [
     category: "Скетчи",
     paletteColor: "#5C5750",
     technique: "Карандаш, бумага",
-    sortOrder: 15,
+    sortOrder: 19,
     telegramPostUrl: "https://t.me/mylportfolio/20",
     description:
       "Пять карандашных портретов из скетчбука с разными поворотами головы и характером штриха.",
@@ -565,7 +654,7 @@ export const digitalArtworks: Artwork[] = [
     title: "По ту сторону",
     category: "Портреты",
     paletteColor: "#4A4E69",
-    sortOrder: 16,
+    sortOrder: 20,
     telegramPostUrl: "https://t.me/mylportfolio/2",
     description:
       "Холодная плитка и мягкий синий свет. На втором кадре крупно видны блики и тонкие пряди волос.",
@@ -580,7 +669,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Круги",
     category: "Иллюстрации",
     paletteColor: "#7A455A",
-    sortOrder: 17,
+    sortOrder: 21,
     telegramPostUrl: "https://t.me/mylportfolio/30",
     description:
       "Пустые качели над водой. По расходящимся кругам заметно, что здесь недавно кто-то был.",
@@ -594,7 +683,7 @@ export const digitalArtworks: Artwork[] = [
     title: "Ритм",
     category: "Иллюстрации",
     paletteColor: "#2E6F5E",
-    sortOrder: 18,
+    sortOrder: 22,
     telegramPostUrl: "https://t.me/mylportfolio/39",
     description:
       "Ударная установка в свете прожекторов — перед ударом и в самом движении.",

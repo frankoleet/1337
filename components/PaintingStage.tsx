@@ -40,12 +40,15 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
       className="stage-section"
       aria-label="Галерея живописи"
     >
+      <DirectionSwitch active="painting" className="stage-directions" />
       <div className="shell stage-grid">
         {/* LEFT COLUMN — Uncropped original painting with real wooden frame preserved */}
         <div className="stage-art-col" {...swipe}>
           <Link
             href={detailHref}
-            className="stage-art-link" onClick={captureCover}
+            className="stage-art-link"
+            style={{ "--current-ar": current.gallery[0].width / current.gallery[0].height } as React.CSSProperties}
+            onClick={captureCover}
             aria-label={`Открыть картину «${current.title}»`}
           >
             <AlbumImage frames={items.map((art) => art.gallery[0])} index={activeIndex} />
@@ -203,7 +206,6 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
           </div>
         </div>
       </div>
-      <DirectionSwitch active="painting" className="stage-directions" />
     </section>
   );
 }

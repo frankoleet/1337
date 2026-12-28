@@ -6,13 +6,13 @@ import { usePathname } from "next/navigation";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { ArtbufinLogo } from "./ArtbufinLogo";
 import { BrushStroke } from "./BrushStroke";
-import { Arrow } from "./Icons";
+import { Arrow, DigitalIcon, PaintingIcon } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { SITE, digitalArtworks } from "@/data/artworks";
 
 const navigation = [
   { label: "О художнике", href: "/about", match: "about" },
-  { label: "Как купить", href: "/order", match: "order" },
+  { label: "Как заказать", href: "/order", match: "order" },
 ] as const;
 
 function isNavActive(pathname: string, match: (typeof navigation)[number]["match"]) {
@@ -129,21 +129,27 @@ export function Header() {
         <div className="mobile-drawer-inner">
           <nav className="mobile-nav" aria-label="Мобильное меню">
             <Link
-              href="/painting"
-              className={`mobile-nav-link ${direction === "painting" ? "is-active" : ""}`}
-              onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span>Живопись</span>
-              <BrushStroke variant="short" className="mobile-nav-brush" />
-            </Link>
-            <Link
               href="/digital"
               className={`mobile-nav-link ${direction === "digital" ? "is-active" : ""}`}
               onClick={closeMenu}
               tabIndex={menuOpen ? 0 : -1}
             >
-              <span>Цифровое искусство</span>
+              <span className="mobile-nav-label">
+                <DigitalIcon className="mobile-nav-icon" />
+                <span>Цифровое искусство</span>
+              </span>
+              <BrushStroke variant="short" className="mobile-nav-brush" />
+            </Link>
+            <Link
+              href="/painting"
+              className={`mobile-nav-link ${direction === "painting" ? "is-active" : ""}`}
+              onClick={closeMenu}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span className="mobile-nav-label">
+                <PaintingIcon className="mobile-nav-icon" />
+                <span>Живопись</span>
+              </span>
               <BrushStroke variant="short" className="mobile-nav-brush" />
             </Link>
             <Link

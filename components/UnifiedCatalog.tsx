@@ -27,11 +27,11 @@ export function UnifiedCatalog({
         : "Все";
 
   const [tab, setTab] = useState<string>(defaultTab);
-  const tabs = ["Все", "Живопись", ...digitalCategories];
+  const tabs = ["Все", ...digitalCategories, "Живопись"];
 
   const groups = [
-    { name: "Живопись", items: tab === "Все" || tab === "Живопись" ? paintings : [] },
     { name: "Цифровое искусство", items: tab === "Все" ? digital : digital.filter((item) => item.category === tab) },
+    { name: "Живопись", items: tab === "Все" || tab === "Живопись" ? paintings : [] },
   ].filter(({ items }) => items.length);
 
   return (

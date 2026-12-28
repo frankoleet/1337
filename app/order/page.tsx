@@ -30,56 +30,6 @@ export default function OrderPage() {
           <article className="order-col">
             <div className="order-col-head">
               <div>
-                <h2 className="order-col-title">Купить картину</h2>
-                <p className="order-col-subtitle">
-                  Готовые оригиналы маслом на холсте
-                </p>
-                <BrushStroke variant="short" className="order-col-brush" />
-              </div>
-              <div className="order-col-sketch sketch-frame">
-                <PencilSketch sketch="frame" animate />
-              </div>
-            </div>
-
-            <div className="order-points">
-              <div className="order-point">
-                <h3>Выбрать работу</h3>
-                <p>
-                  Откройте понравившуюся картину в разделе{" "}
-                  <Link href="/painting" className="inline-art-link">
-                    Живопись
-                  </Link>{" "}
-                  — там указаны размеры и цена.
-                </p>
-              </div>
-              <div className="order-point">
-                <h3>Забронировать</h3>
-                <p>
-                  Нажмите «Забронировать в Telegram» — в черновик сообщения
-                  сразу подставятся название, размер и ссылка на работу.
-                </p>
-              </div>
-              <div className="order-point">
-                <h3>Оплата и передача</h3>
-                <p>
-                  В переписке уточним способ оплаты, упаковку и доставку
-                  оригинала.
-                </p>
-              </div>
-            </div>
-
-            <div className="order-col-action">
-              <Link href="/painting" className="editorial-underline-link">
-                <span>Смотреть картины в наличии</span>
-                <Arrow direction="right" />
-                <BrushStroke variant="underline" className="link-brush" />
-              </Link>
-            </div>
-          </article>
-
-          <article className="order-col">
-            <div className="order-col-head">
-              <div>
                 <h2 className="order-col-title">Цифровая работа</h2>
                 <p className="order-col-subtitle">
                   Портреты, персонажи и иллюстрации на заказ
@@ -121,6 +71,56 @@ export default function OrderPage() {
             <div className="order-col-action">
               <Link href="/digital" className="editorial-underline-link">
                 <span>Открыть цифровое портфолио</span>
+                <Arrow direction="right" />
+                <BrushStroke variant="underline" className="link-brush" />
+              </Link>
+            </div>
+          </article>
+
+          <article className="order-col">
+            <div className="order-col-head">
+              <div>
+                <h2 className="order-col-title">Купить картину</h2>
+                <p className="order-col-subtitle">
+                  Готовые оригиналы маслом на холсте
+                </p>
+                <BrushStroke variant="short" className="order-col-brush" />
+              </div>
+              <div className="order-col-sketch sketch-frame">
+                <PencilSketch sketch="frame" animate />
+              </div>
+            </div>
+
+            <div className="order-points">
+              <div className="order-point">
+                <h3>Выбрать работу</h3>
+                <p>
+                  Откройте понравившуюся картину в разделе{" "}
+                  <Link href="/painting" className="inline-art-link">
+                    Живопись
+                  </Link>{" "}
+                  — там указаны размеры и цена.
+                </p>
+              </div>
+              <div className="order-point">
+                <h3>Забронировать</h3>
+                <p>
+                  Нажмите «Забронировать в Telegram» — в черновик сообщения
+                  сразу подставятся название, размер и ссылка на работу.
+                </p>
+              </div>
+              <div className="order-point">
+                <h3>Оплата и передача</h3>
+                <p>
+                  В переписке уточним способ оплаты, упаковку и доставку
+                  оригинала.
+                </p>
+              </div>
+            </div>
+
+            <div className="order-col-action">
+              <Link href="/painting" className="editorial-underline-link">
+                <span>Смотреть картины в наличии</span>
                 <Arrow direction="right" />
                 <BrushStroke variant="underline" className="link-brush" />
               </Link>

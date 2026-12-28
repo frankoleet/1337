@@ -73,11 +73,14 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
     <div className="digital-page">
       {/* Editorial Spotlight matching the painting album rhythm, frameless digital display */}
       <section className="stage-section digital-stage" aria-label="Избранные цифровые работы">
+        <DirectionSwitch active="digital" className="stage-directions" />
         <div className="shell stage-grid digital-stage-grid">
           <div className="stage-art-col" {...swipe}>
             <Link
               href={`/artwork/${spotCurrent.slug}`}
-              className="stage-art-link" onClick={captureCover}
+              className="stage-art-link"
+              style={{ "--current-ar": spotCurrent.gallery[0].width / spotCurrent.gallery[0].height } as React.CSSProperties}
+              onClick={captureCover}
               aria-label={`Открыть иллюстрацию «${spotCurrent.title}»`}
             >
               <AlbumImage frames={spotlightPool.map((art) => art.gallery[0])} index={spotIndex} />
@@ -200,7 +203,6 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
             </div>
           </div>
         </div>
-        <DirectionSwitch active="digital" className="stage-directions" />
       </section>
 
       {/* Complete digital portfolio gallery — unframed, editorial artbook masonry */}

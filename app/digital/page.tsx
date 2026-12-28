@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     description: "Цифровые портреты, персонажи, иллюстрации и скетчи.",
     images: [
       {
-        url: "/portfolio/tg-13-1.jpg",
-        width: 800,
-        height: 800,
-        alt: "Последний луч — цифровая иллюстрация Artbufin",
+        url: "/portfolio/pw-256-1.jpg",
+        width: 2000,
+        height: 2000,
+        alt: "Тень в руках — цифровая иллюстрация Artbufin",
       },
     ],
   },

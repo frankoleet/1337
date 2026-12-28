@@ -54,11 +54,11 @@ export default function AboutPage() {
               <div className="about-dir-row">
                 <span className="about-dir-num">01</span>
                 <div className="about-dir-body">
-                  <h2>Живопись</h2>
+                  <h2>Цифровое искусство</h2>
                   <p>
-                    Оригинальные картины маслом на холсте. Готовые работы представлены в разделе{" "}
-                    <Link href="/painting" className="inline-art-link">
-                      Живопись
+                    Портреты, персонажи, сюжетные иллюстрации и скетчи на заказ. Примеры работ собраны в разделе{" "}
+                    <Link href="/digital" className="inline-art-link">
+                      Цифровое искусство
                     </Link>
                     .
                   </p>
@@ -68,11 +68,11 @@ export default function AboutPage() {
               <div className="about-dir-row">
                 <span className="about-dir-num">02</span>
                 <div className="about-dir-body">
-                  <h2>Цифровое искусство</h2>
+                  <h2>Живопись</h2>
                   <p>
-                    Портреты, персонажи, сюжетные иллюстрации и скетчи на заказ. Примеры работ собраны в разделе{" "}
-                    <Link href="/digital" className="inline-art-link">
-                      Цифровое искусство
+                    Оригинальные картины маслом на холсте. Готовые работы представлены в разделе{" "}
+                    <Link href="/painting" className="inline-art-link">
+                      Живопись
                     </Link>
                     .
                   </p>
