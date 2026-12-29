@@ -1,34 +1,27 @@
 "use client";
 
-import Image from "next/image";
+import { UnifiedCatalog } from "./UnifiedCatalog";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { captureCover } from "./albumTransition";
 import { AlbumImage } from "./AlbumImage";
+import { ArtworkCaption, ArtworkOrderLink } from "./ArtworkInfo";
 import { useAlbum } from "./useAlbum";
-import { digitalCategories, type Artwork, type DigitalCategory } from "@/types/artwork";
-import { SITE, buildTelegramOrderUrl } from "@/data/artworks";
+import type { Artwork } from "@/types/artwork";
+import { SITE } from "@/data/artworks";
 import { BrushStroke } from "./BrushStroke";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { EditorialTitle } from "./EditorialTitle";
-import { Arrow } from "./Icons";
+import { Arrow, Telegram } from "./Icons";
 import { PencilSketch } from "./PencilSketch";
+import { StageControls } from "./StageControls";
 import { useSwipe } from "./useSwipe";
 
 type DigitalGalleryProps = {
   items: Artwork[];
-  initialCategory?: string;
 };
 
-type FilterValue = "Все" | DigitalCategory;
-
-export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) {
-  const validInitial: FilterValue =
-    initialCategory && (digitalCategories as readonly string[]).includes(initialCategory)
-      ? (initialCategory as DigitalCategory)
-      : "Все";
-
-  const [category, setCategory] = useState<FilterValue>(validInitial);
+export function DigitalGallery({ items }: DigitalGalleryProps) {
   const spotlightPool = useMemo(() => {
     const featured = items.filter((item) => item.featured);
     return featured.length ? featured : items.slice(0, 4);
@@ -36,13 +29,6 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
   const { index: spotIndex, select: setSpotIndex, move: moveSpot } = useAlbum(spotlightPool);
   const spotCurrent = spotlightPool[spotIndex];
   const swipe = useSwipe<HTMLDivElement>(moveSpot, spotlightPool.length > 1);
-
-  const filtered =
-    category === "Все" ? items : items.filter((item) => item.category === category);
-
-  const availableCategories = digitalCategories.filter((cat) =>
-    items.some((item) => item.category === cat),
-  );
 
   if (items.length === 0) {
     return (
@@ -61,7 +47,7 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
             className="editorial-underline-link"
           >
             <span>Открыть портфолио в Telegram</span>
-            <Arrow direction="up-right" />
+            <Telegram />
             <BrushStroke variant="underline" className="link-brush" />
           </a>
         </div>
@@ -79,7 +65,6 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
             <Link
               href={`/artwork/${spotCurrent.slug}`}
               className="stage-art-link"
-              style={{ "--current-ar": spotCurrent.gallery[0].width / spotCurrent.gallery[0].height } as React.CSSProperties}
               onClick={captureCover}
               aria-label={`Открыть иллюстрацию «${spotCurrent.title}»`}
             >
@@ -132,28 +117,7 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
                 })}
               </div>
 
-              <div className="stage-nav-controls">
-                <button
-                  type="button"
-                  className="stage-arrow-btn"
-                  onClick={() => moveSpot(-1)}
-                  aria-label="Предыдущая иллюстрация"
-                >
-                  <Arrow direction="left" />
-                </button>
-                <span className="stage-counter" aria-live="polite">
-                  {String(spotIndex + 1).padStart(2, "0")} /{" "}
-                  {String(spotlightPool.length).padStart(2, "0")}
-                </span>
-                <button
-                  type="button"
-                  className="stage-arrow-btn"
-                  onClick={() => moveSpot(1)}
-                  aria-label="Следующая иллюстрация"
-                >
-                  <Arrow direction="right" />
-                </button>
-              </div>
+              <StageControls index={spotIndex} total={spotlightPool.length} move={moveSpot} digital />
             </div>
 
             <div key={`dig-title-${spotCurrent.slug}`} className={`stage-title-block title-${spotCurrent.slug}`}>
@@ -165,39 +129,23 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
                   as="h1"
                   variant="hero"
                   showFlick
+                  aside={
+                    spotCurrent.sketch ? (
+                      <PencilSketch sketch={spotCurrent.sketch} animate />
+                    ) : undefined
+                  }
                 />
-              </div>
-              <div className="stage-sketch sketch-stylus">
-                <PencilSketch sketch="stylus" animate />
               </div>
             </div>
 
-            <p key={`meta-${spotCurrent.slug}`} className="stage-meta">
-              <span>Пример заказа</span>
-              <span className="stage-meta-dot" aria-hidden="true">·</span>
-              <span>{spotCurrent.category}</span>
-            </p>
+            <ArtworkCaption key={spotCurrent.slug} category={spotCurrent.category} note="Пример заказа" />
 
-            <div className="stage-mobile-rule" aria-hidden="true" />
-
-            <div key={`buy-${spotCurrent.slug}`} className="stage-buy-row digital-buy-row">
-              <a
-                href={buildTelegramOrderUrl(spotCurrent)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="editorial-underline-link"
-              >
-                <span>Заказать похожую</span>
-                <Arrow direction="up-right" />
-                <BrushStroke variant="underline" className="link-brush" />
-              </a>
+            <div className="digital-buy-row">
+              <ArtworkOrderLink artwork={spotCurrent} compact />
 
               <Link href={`/artwork/${spotCurrent.slug}`} className="stage-detail-link" onClick={captureCover}>
-                <span className="stage-detail-text">
-                  <span>Подробнее</span>
-                  <Arrow direction="right" className="stage-detail-arrow" />
-                </span>
-                <span className="stage-detail-rule" aria-hidden="true" />
+                <span>Подробнее</span>
+                <Arrow direction="right" className="stage-detail-arrow" />
                 <BrushStroke variant="underline" className="stage-detail-brush" />
               </Link>
             </div>
@@ -205,80 +153,7 @@ export function DigitalGallery({ items, initialCategory }: DigitalGalleryProps) 
         </div>
       </section>
 
-      {/* Complete digital portfolio gallery — unframed, editorial artbook masonry */}
-      <section className="shell digital-catalog" id="portfolio" aria-labelledby="digital-catalog-title">
-        <div className="digital-catalog-head">
-          <div>
-            <h2 id="digital-catalog-title" className="section-serif-title">
-              Архив <em>цифровых работ</em>
-            </h2>
-            <p className="digital-delivery-note">
-              Цифровые иллюстрации создаются на заказ и передаются в электронном формате.
-            </p>
-          </div>
-
-          <div className="category-tabs" role="tablist" aria-label="Категории цифровых работ">
-            {(["Все", ...availableCategories] as FilterValue[]).map((cat) => {
-              const active = cat === category;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`cat-tab ${active ? "is-active" : ""}`}
-                  onClick={() => setCategory(cat)}
-                >
-                  <span>{cat}</span>
-                  <BrushStroke variant="short" className="cat-brush" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="digital-masonry">
-          {filtered.map((item, idx) => (
-            <Link
-              key={item.id}
-              id={item.slug}
-              href={`/artwork/${item.slug}`}
-              className="digital-item"
-            >
-              <div className="digital-item-media">
-                <Image
-                  src={item.image}
-                  alt={item.gallery[0].alt}
-                  width={item.gallery[0].width}
-                  height={item.gallery[0].height}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  loading={idx < 3 ? "eager" : "lazy"}
-                  className="digital-item-img"
-                />
-              </div>
-              <div className="digital-item-caption">
-                <h3 className="digital-item-title">{item.title}</h3>
-                <span className="digital-item-meta">
-                  {item.category} · на заказ
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="digital-catalog-foot">
-          <a
-            href={SITE.telegramChannel}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="editorial-underline-link"
-          >
-            <span>Больше работ в Telegram ({SITE.channelHandle})</span>
-            <Arrow direction="up-right" />
-            <BrushStroke variant="underline" className="link-brush" />
-          </a>
-        </div>
-      </section>
+      <UnifiedCatalog digital={items} digitalOnly />
     </div>
   );
 }

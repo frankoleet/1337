@@ -10,6 +10,12 @@ export function captureCover(event: MouseEvent<HTMLAnchorElement>) {
   }
 }
 
+export function hasPendingCover(root: HTMLElement) {
+  if (!origin || performance.now() - origin.at > 1200) return false;
+  const photo = root.querySelector<HTMLImageElement>(".detail-main-btn .is-current img");
+  return Boolean(photo && photo.src === origin.src);
+}
+
 export function expandCover(image: HTMLImageElement) {
   if (!origin || origin.src !== image.src || performance.now() - origin.at > 1200) return;
   const from = origin.rect;

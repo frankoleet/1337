@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArtbufinLogo } from "./ArtbufinLogo";
-import { Arrow } from "./Icons";
+import { Telegram } from "./Icons";
 import { SITE } from "@/data/artworks";
 
 export function Footer() {
@@ -10,7 +10,7 @@ export function Footer() {
         <div className="footer-brand">
           <ArtbufinLogo height={30} asMark />
           <p className="footer-note">
-            Живопись маслом на холсте и цифровая иллюстрация
+            Рисую для Вас
           </p>
         </div>
 
@@ -31,20 +31,21 @@ export function Footer() {
               rel="noopener noreferrer"
               className="footer-ext footer-ext-accent"
             >
-              Telegram-канал <Arrow direction="up-right" />
+              <Telegram /> Telegram-канал
             </a>
             <a
               href={SITE.telegramContact}
+              aria-label={`Написать ${SITE.telegramHandle} в Telegram`}
               target="_blank"
               rel="noopener noreferrer"
               className="footer-ext footer-ext-accent"
             >
-              {SITE.telegramHandle} <Arrow direction="up-right" />
+              <Telegram /> {SITE.telegramHandle}
             </a>
           </div>
         </nav>
 
-        <p className="footer-copy">© {new Date().getFullYear()} Artbufin</p>
+        <p className="footer-copy">© 2025 Artbufin</p>
       </div>
     </footer>
   );

@@ -3,19 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FavoritesLink } from "./Favorites";
 import { DirectionSwitch } from "./DirectionSwitch";
 import { ArtbufinLogo } from "./ArtbufinLogo";
 import { BrushStroke } from "./BrushStroke";
-import { Arrow, DigitalIcon, PaintingIcon } from "./Icons";
+import { DigitalIcon, PaintingIcon, Telegram } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
-import { SITE, digitalArtworks } from "@/data/artworks";
+import { SITE, allArtworks, buildTelegramOrderUrl } from "@/data/artworks";
 
 const navigation = [
+  { label: "Все работы", href: "/work", match: "work" },
   { label: "О художнике", href: "/about", match: "about" },
   { label: "Как заказать", href: "/order", match: "order" },
 ] as const;
 
 function isNavActive(pathname: string, match: (typeof navigation)[number]["match"]) {
+  if (match === "work") return pathname === "/work";
   if (match === "about") return pathname.startsWith("/about");
   if (match === "order") return pathname.startsWith("/order");
   return false;
@@ -23,9 +26,11 @@ function isNavActive(pathname: string, match: (typeof navigation)[number]["match
 
 export function Header() {
   const pathname = usePathname();
-  const digital = pathname === "/digital" || digitalArtworks.some((item) => pathname === `/artwork/${item.slug}`);
+  const artwork = allArtworks.find((item) => pathname === `/artwork/${item.slug}`);
+  const digital = pathname === "/" || pathname === "/digital" || artwork?.type === "digital";
+  const contactUrl = buildTelegramOrderUrl(artwork);
   const direction = digital ? "digital" :
-    pathname === "/" || pathname === "/painting" || pathname.startsWith("/artwork/") ? "painting" : undefined;
+    pathname === "/painting" || artwork?.type === "painting" ? "painting" : undefined;
   const [openPath, setOpenPath] = useState<string | null>(null);
   const menuOpen = openPath === pathname;
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -35,8 +40,10 @@ export function Header() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    document.querySelector(".mobile-drawer-inner")?.scrollTo(0, 0);
 
     const media = matchMedia("(min-width: 901px)");
     function closeOnResize() {
@@ -54,11 +61,13 @@ export function Header() {
     }
 
     window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", closeMenu);
     return () => {
       media.removeEventListener("change", closeOnResize);
       behind.forEach((el) => { el.inert = false; });
-      document.body.style.overflow = prevOverflow;
+      root.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", closeMenu);
     };
   }, [menuOpen]);
 
@@ -90,16 +99,18 @@ export function Header() {
 
           <div className="header-right-actions">
             <ThemeToggle className="header-theme-desktop" />
+            <FavoritesLink onNavigate={closeMenu} />
 
             <a
               className="tg-header-link"
-              href={SITE.telegramContact}
+              aria-label="Написать в Telegram"
+              href={contactUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
               <span className="tg-label-desktop">Написать в Telegram</span>
               <span className="tg-label-mobile">Написать</span>
-              <Arrow direction="up-right" className="tg-arrow" />
+              <Telegram />
             </a>
 
             <button
@@ -152,44 +163,39 @@ export function Header() {
               </span>
               <BrushStroke variant="short" className="mobile-nav-brush" />
             </Link>
-            <Link
-              href="/about"
-              className={`mobile-nav-link ${pathname.startsWith("/about") ? "is-active" : ""}`}
-              onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span>О художнике</span>
-              <BrushStroke variant="short" className="mobile-nav-brush" />
-            </Link>
-            <Link
-              href="/order"
-              className={`mobile-nav-link ${pathname.startsWith("/order") ? "is-active" : ""}`}
-              onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span>Как заказать</span>
-              <BrushStroke variant="short" className="mobile-nav-brush" />
-            </Link>
+            {navigation.map((item) => {
+              const active = isNavActive(pathname, item.match);
+              return (
+                <Link key={item.href} href={item.href}
+                  className={`mobile-nav-link ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined} onClick={closeMenu}
+                  tabIndex={menuOpen ? 0 : -1}>
+                  <span>{item.label}</span>
+                  <BrushStroke variant="short" className="mobile-nav-brush" />
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="mobile-drawer-footer">
             <a
-              href={SITE.telegramContact}
+              href={contactUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="mobile-tg-link"
               tabIndex={menuOpen ? 0 : -1}
             >
-              Написать в Telegram <Arrow direction="up-right" />
+              <Telegram /> Написать в Telegram
             </a>
             <a
               href={SITE.telegramChannel}
               target="_blank"
               rel="noopener noreferrer"
               className="mobile-tg-sub"
+              aria-label={`Портфолио ${SITE.channelHandle} — канал в Telegram`}
               tabIndex={menuOpen ? 0 : -1}
             >
-              Портфолио {SITE.channelHandle} <Arrow direction="up-right" />
+              <Telegram /> Портфолио {SITE.channelHandle}
             </a>
             <div className="mobile-theme-row">
               <span>Оформление</span>

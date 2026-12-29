@@ -1,23 +1,39 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PaintingStage } from "@/components/PaintingStage";
-import { PaintingStageFromQuery } from "@/components/PaintingStageFromQuery";
-import { paintings } from "@/data/artworks";
+import { DigitalGallery } from "@/components/DigitalGallery";
+import { digitalArtworks } from "@/data/artworks";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    absolute: "Artbufin — цифровая иллюстрация и живопись на холсте",
   },
   description:
-    "Авторские картины маслом на холсте и цифровые иллюстрации на заказ. Выбирайте произведения по цвету в галерее Artbufin.",
+    "Цифровые иллюстрации, портреты и персонажи на заказ, а также авторские картины маслом на холсте в галерее Artbufin.",
+  openGraph: {
+    title: "Artbufin — цифровая иллюстрация и живопись на холсте",
+    description:
+      "Цифровые портреты, персонажи, иллюстрации и оригинальные картины маслом на холсте.",
+    images: [
+      {
+        url: "/portfolio/pw-256-1.jpg",
+        width: 2000,
+        height: 2000,
+        alt: "Тень в руках — цифровая иллюстрация Artbufin",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Artbufin — цифровая иллюстрация и живопись на холсте",
+    description:
+      "Цифровые портреты, персонажи, иллюстрации и оригинальные картины маслом на холсте.",
+    images: ["/portfolio/pw-256-1.jpg"],
+  },
 };
 
 export default function HomePage() {
   return (
     <main id="main">
-      <Suspense fallback={<PaintingStage items={paintings} />}>
-        <PaintingStageFromQuery items={paintings} />
-      </Suspense>
+      <DigitalGallery items={digitalArtworks} />
     </main>
   );
 }

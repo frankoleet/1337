@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrushStroke } from "@/components/BrushStroke";
 import { EditorialTitle } from "@/components/EditorialTitle";
-import { Arrow } from "@/components/Icons";
+import { Arrow, Telegram } from "@/components/Icons";
 import { PencilSketch } from "@/components/PencilSketch";
 import { SITE } from "@/data/artworks";
 
@@ -119,8 +119,8 @@ export default function OrderPage() {
             </div>
 
             <div className="order-col-action">
-              <Link href="/painting" className="editorial-underline-link">
-                <span>Смотреть картины в наличии</span>
+              <Link href="/work?category=Живопись" className="editorial-underline-link">
+                <span>Открыть каталог картин</span>
                 <Arrow direction="right" />
                 <BrushStroke variant="underline" className="link-brush" />
               </Link>
@@ -137,7 +137,7 @@ export default function OrderPage() {
           >
             <span className="detail-cta-inner">
               <span>Написать в Telegram ({SITE.telegramHandle})</span>
-              <Arrow direction="up-right" />
+              <Telegram />
             </span>
             <span className="detail-cta-rule" aria-hidden="true" />
             <BrushStroke variant="underline" className="detail-cta-brush" />

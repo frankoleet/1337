@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArtworkReturn } from "@/components/ArtworkReturn";
+import { SaveWork } from "@/components/Favorites";
+import { WallPreview } from "@/components/WallPreview";
 import { ArtworkShare } from "@/components/ArtworkShare";
+import { ArtworkCaption, ArtworkOrderLink } from "@/components/ArtworkInfo";
 import { ArtworkDetailViewer } from "@/components/ArtworkDetailViewer";
 import { BrushStroke } from "@/components/BrushStroke";
 import { EditorialTitle } from "@/components/EditorialTitle";
-import { Arrow } from "@/components/Icons";
+import { Arrow, FileImageIcon } from "@/components/Icons";
 import { PencilSketch } from "@/components/PencilSketch";
 import {
   allArtworks,
-  buildTelegramOrderUrl,
   digitalArtworks,
   formatDimensions,
   formatPrice,
@@ -41,6 +44,7 @@ export async function generateMetadata({
   return {
     title: artwork.title,
     description: metaDesc,
+    alternates: { canonical: `/artwork/${artwork.slug}` },
     openGraph: {
       type: "article",
       title: `${artwork.title} | Artbufin`,
@@ -71,24 +75,9 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
   const previous = collection[(idx - 1 + collection.length) % collection.length];
   const next = collection[(idx + 1) % collection.length];
 
-  const backHref = isPainting
-    ? `/painting?work=${encodeURIComponent(artwork.slug)}`
-    : artwork.featured ? `/digital?work=${encodeURIComponent(artwork.slug)}` : `/digital#${artwork.slug}`;
-  const backLabel = isPainting ? "Все работы" : "Цифровое искусство";
-
   const dims = formatDimensions(artwork);
   const price = formatPrice(artwork.price, artwork.currency);
-  const telegramUrl = buildTelegramOrderUrl(artwork);
   const isSold = artwork.status === "Продано";
-  const ctaLabel = isPainting
-    ? isSold
-      ? "Заказать похожую работу"
-      : "Забронировать в Telegram"
-    : "Заказать похожую работу";
-
-  const metaParts = isPainting
-    ? [artwork.technique, dims, artwork.year].filter(Boolean)
-    : [artwork.category, artwork.technique].filter(Boolean);
 
   const related = isPainting
     ? []
@@ -100,10 +89,13 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
     <main id="main">
       <section className="detail-page">
         <div className="shell">
-          <Link href={backHref} className="detail-back-link">
-            <Arrow direction="left" />
-            <span>{backLabel}</span>
-          </Link>
+          <div className="detail-toolbar">
+            <ArtworkReturn slug={artwork.slug} painting={isPainting} featured={artwork.featured} />
+            <div className="detail-tools" role="group" aria-label="Действия с работой">
+              <SaveWork title={artwork.title} slug={artwork.slug} />
+              <ArtworkShare key={artwork.slug} slug={artwork.slug} title={artwork.title} />
+            </div>
+          </div>
 
           <div className={`detail-layout ${isPainting ? "is-painting" : "is-digital"}`}>
             <div className="detail-left">
@@ -111,37 +103,40 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
             </div>
 
             <div className="detail-right">
-              {artwork.sketch && (
-                <div className={`detail-sketch sketch-${artwork.sketch}`}>
-                  <PencilSketch sketch={artwork.sketch} animate />
-                </div>
+              <div className="detail-heading">
+                <EditorialTitle
+                  title={artwork.title}
+                  titleLines={artwork.titleLines}
+                  singleItalic={artwork.singleItalic}
+                  as="h1"
+                  variant="detail"
+                  showFlick
+                  aside={
+                    artwork.sketch ? (
+                      <PencilSketch sketch={artwork.sketch} animate />
+                    ) : undefined
+                  }
+                />
+              </div>
+
+              {isPainting ? (
+                <p className="detail-meta-line">
+                  {[artwork.technique, dims, artwork.year].filter(Boolean).map((part, i) => (
+                    <span key={i} className="stage-meta-item">
+                      {i > 0 && <span className="stage-meta-dot" aria-hidden="true" />}
+                      {part}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                <ArtworkCaption category={artwork.category} note={artwork.technique} />
               )}
 
-              <EditorialTitle
-                title={artwork.title}
-                titleLines={artwork.titleLines}
-                singleItalic={artwork.singleItalic}
-                as="h1"
-                variant="detail"
-                showFlick
-              />
-
-              <p className="detail-meta-line">
-                {metaParts.map((part, i) => (
-                  <span key={i} className="stage-meta-item">
-                    {i > 0 && (
-                      <span className="stage-meta-dot" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
-                    {part}
-                  </span>
-                ))}
-              </p>
+              {artwork.description && <p className="detail-description">{artwork.description}</p>}
 
               <div className="detail-divider" aria-hidden="true" />
 
-              {isPainting ? (
+              {isPainting && (
                 <div className="detail-price-row">
                   {price && <p className="detail-price">{price}</p>}
                   {artwork.status && (
@@ -165,28 +160,19 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
                     </span>
                   )}
                 </div>
-              ) : (
-                <p className="detail-digital-format">
-                  Пример выполненного заказа. Похожую иллюстрацию можно заказать в электронном формате.
-                </p>
               )}
 
-              <a
-                href={telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="detail-cta-link"
-              >
-                <span className="detail-cta-inner">
-                  <span>{ctaLabel}</span>
-                  <Arrow direction="up-right" />
-                </span>
-                <span className="detail-cta-rule" aria-hidden="true" />
-                <BrushStroke variant="underline" className="detail-cta-brush" />
-              </a>
-              <ArtworkShare key={artwork.slug} slug={artwork.slug} title={artwork.title} />
+              <ArtworkOrderLink artwork={artwork} />
+              {!isPainting && (
+                <p className="detail-digital-format">
+                  <FileImageIcon />
+                  Готовую работу пришлю файлом
+                </p>
+              )}
             </div>
           </div>
+
+          {isPainting && <WallPreview artwork={artwork} />}
 
           <nav className="detail-pager" aria-label="Переход к другим работам">
             <Link href={`/artwork/${previous.slug}`} className="pager-link">
@@ -207,7 +193,7 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
             <h2 id="related-heading" className="section-serif-title">
               Ещё из категории <em>{artwork.category.toLowerCase()}</em>
             </h2>
-            <Link href="/digital" className="editorial-underline-link">
+            <Link href="/digital#portfolio" className="editorial-underline-link">
               <span>Все цифровые работы</span>
               <Arrow direction="right" />
               <BrushStroke variant="underline" className="link-brush" />
@@ -222,7 +208,7 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
                     alt={item.gallery[0].alt}
                     width={item.gallery[0].width}
                     height={item.gallery[0].height}
-                    sizes="(max-width: 640px) 100vw, 33vw"
+                    sizes="(max-width: 1120px) 45vw, 33vw"
                     className="digital-item-img"
                   />
                 </div>

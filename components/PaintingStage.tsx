@@ -12,6 +12,7 @@ import { DirectionSwitch } from "./DirectionSwitch";
 import { EditorialTitle } from "./EditorialTitle";
 import { Arrow } from "./Icons";
 import { PencilSketch } from "./PencilSketch";
+import { StageControls } from "./StageControls";
 import { useSwipe } from "./useSwipe";
 
 type PaintingStageProps = {
@@ -26,7 +27,6 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
   const swipe = useSwipe<HTMLDivElement>(move, total > 1);
   const dimensions = formatDimensions(current);
   const priceText = formatPrice(current.price, current.currency);
-  const counterText = `${String(activeIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   const detailHref = `/artwork/${current.slug}`;
   const showStatus = current.status && current.status !== "В наличии";
   const metaParts = [
@@ -47,7 +47,6 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
           <Link
             href={detailHref}
             className="stage-art-link"
-            style={{ "--current-ar": current.gallery[0].width / current.gallery[0].height } as React.CSSProperties}
             onClick={captureCover}
             aria-label={`Открыть картину «${current.title}»`}
           >
@@ -115,27 +114,7 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
               </div>
             </div>
 
-            <div className="stage-nav-controls">
-              <button
-                type="button"
-                className="stage-arrow-btn"
-                onClick={() => move(-1)}
-                aria-label="Предыдущая картина"
-              >
-                <Arrow direction="left" />
-              </button>
-              <span className="stage-counter" aria-live="polite">
-                {counterText}
-              </span>
-              <button
-                type="button"
-                className="stage-arrow-btn"
-                onClick={() => move(1)}
-                aria-label="Следующая картина"
-              >
-                <Arrow direction="right" />
-              </button>
-            </div>
+            <StageControls index={activeIndex} total={total} move={move} />
           </div>
 
           {/* The same SVG sits above the title on desktop and beside it on mobile. */}
@@ -151,14 +130,13 @@ export function PaintingStage({ items, initialSlug }: PaintingStageProps) {
                 as="h1"
                 variant="hero"
                 showFlick
+                aside={
+                  current.sketch ? (
+                    <PencilSketch sketch={current.sketch} animate />
+                  ) : undefined
+                }
               />
             </div>
-
-            {current.sketch && (
-              <div className={`stage-sketch sketch-${current.sketch}`}>
-                <PencilSketch sketch={current.sketch} animate />
-              </div>
-            )}
           </div>
 
           {/* Technique · Size · Year */}

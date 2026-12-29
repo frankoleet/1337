@@ -5,3 +5,31 @@
   color: var(--sketch-ink);
   overflow: visible;
 }
+
+.raster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rasterAnimate {
+    animation: sketchReveal 520ms cubic-bezier(.22, .65, .26, 1) both;
+  }
+}
+
+@keyframes sketchReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

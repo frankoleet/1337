@@ -22,7 +22,40 @@ type SketchDef = {
   strokes: Stroke[];
 };
 
-const SKETCHES: Record<SketchId, SketchDef> = {
+type RasterSketchId =
+  | "hand"
+  | "mask"
+  | "window"
+  | "profile"
+  | "sunset"
+  | "jellyfish"
+  | "guitar"
+  | "moon"
+  | "spiral"
+  | "doll"
+  | "squid";
+
+type SvgSketchId = Exclude<SketchId, RasterSketchId>;
+
+const RASTER_SKETCHES: Record<RasterSketchId, { src: string; width: number; height: number }> = {
+  hand: { src: "/assets/sketches/hand.png", width: 760, height: 475 },
+  mask: { src: "/assets/sketches/mask.png", width: 705, height: 760 },
+  window: { src: "/assets/sketches/window.png", width: 495, height: 680 },
+  profile: { src: "/assets/sketches/profile.png", width: 760, height: 570 },
+  sunset: { src: "/assets/sketches/sunset.png", width: 760, height: 450 },
+  jellyfish: { src: "/assets/sketches/jellyfish.png", width: 699, height: 760 },
+  guitar: { src: "/assets/sketches/guitar.png", width: 446, height: 673 },
+  moon: { src: "/assets/sketches/moon.png", width: 643, height: 656 },
+  spiral: { src: "/assets/sketches/spiral.png", width: 740, height: 760 },
+  doll: { src: "/assets/sketches/doll.png", width: 556, height: 689 },
+  squid: { src: "/assets/sketches/squid.png", width: 760, height: 531 },
+};
+
+function isRasterSketch(sketch: SketchId): sketch is RasterSketchId {
+  return sketch in RASTER_SKETCHES;
+}
+
+const SKETCHES: Record<SvgSketchId, SketchDef> = {
   // 1. Ветры Востока — open folding fan with sakura branch & delicate helper lines
   fan: {
     viewBox: "10 15 182 121",
@@ -297,7 +330,7 @@ const SKETCHES: Record<SketchId, SketchDef> = {
 
 // Small corrections, hatching and cast shadows follow the construction and main outline.
 // Separate M commands are pen lifts, so even a row of hatching is traced one line at a time.
-const finishing: Record<SketchId, string[]> = {
+const finishing: Record<SvgSketchId, string[]> = {
   fan: [
     "M19 102L31 79 43 61 56 46 72 32 94 25 115 19 137 23 154 30 169 41 182 49",
     "M47 104Q65 66 104 68Q128 65 140 82M23 98L48 98 76 107 111 111M111 111L145 76 180 47",
@@ -359,7 +392,7 @@ const finishing: Record<SketchId, string[]> = {
   ],
 };
 
-function pencilLines(sketch: SketchId) {
+function pencilLines(sketch: SvgSketchId) {
   const outline = SKETCHES[sketch].strokes.flatMap(({ d, w = 1.2, o = .76, t, dur = 200 }) =>
     d.split(/(?=M)/).map((path, index) => ({
       d: path, w, o, t: Math.round(t * 1.1) + index * 24, dur,
@@ -382,7 +415,25 @@ type PencilSketchProps = {
 
 export function PencilSketch({ sketch, className = "", animate = true }: PencilSketchProps) {
   const id = useId();
-  const ref = useDrawing(animate, 320, 7000);
+  const raster = isRasterSketch(sketch);
+  const ref = useDrawing(animate && !raster, 320);
+
+  if (raster) {
+    const asset = RASTER_SKETCHES[sketch];
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Transparent monochrome ink sketch inverted smoothly in dark theme
+      <img
+        src={asset.src}
+        alt=""
+        aria-hidden="true"
+        width={asset.width}
+        height={asset.height}
+        draggable={false}
+        className={`${styles.raster} pencil-raster ${animate ? styles.rasterAnimate : ""} ${className}`}
+      />
+    );
+  }
+
   const def = SKETCHES[sketch];
   const lines = pencilLines(sketch);
   return (

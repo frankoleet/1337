@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArtbufinLogo } from "@/components/ArtbufinLogo";
 import { BrushStroke } from "@/components/BrushStroke";
 import { EditorialTitle } from "@/components/EditorialTitle";
-import { Arrow } from "@/components/Icons";
+import { Telegram } from "@/components/Icons";
 import { PencilSketch } from "@/components/PencilSketch";
 import { artistProfile } from "@/data/artist";
 import { SITE } from "@/data/artworks";
@@ -90,17 +90,18 @@ export default function AboutPage() {
                   className="editorial-underline-link"
                 >
                   <span>Написать в Telegram ({SITE.telegramHandle})</span>
-                  <Arrow direction="up-right" />
+                  <Telegram />
                   <BrushStroke variant="underline" className="link-brush" />
                 </a>
                 <a
                   href={SITE.telegramChannel}
+                  aria-label={`Портфолио (${SITE.channelHandle}) — канал в Telegram`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="editorial-underline-link editorial-underline-muted"
                 >
                   <span>Портфолио ({SITE.channelHandle})</span>
-                  <Arrow direction="up-right" />
+                  <Telegram />
                   <BrushStroke variant="underline" className="link-brush" />
                 </a>
               </div>

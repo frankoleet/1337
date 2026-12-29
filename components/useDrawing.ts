@@ -36,7 +36,7 @@ export function useDrawing(enabled: boolean, delay = 0, cycle = 4000) {
         ]);
       });
       const ghost = root.querySelector("[data-ghost]");
-      const imprint = root.querySelector("[data-dab]") ? 0.46 : 0.26;
+      const imprint = root.querySelector("[data-dab]") ? 0.64 : 0.34;
       if (ghost) start(ghost, [
         { opacity: 0, offset: 0 },
         { opacity: 0, offset: 1720 / cycle },

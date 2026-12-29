@@ -79,7 +79,7 @@ type ArtbufinLogoProps = {
 
 export function ArtbufinLogo({ height, animate = false, asMark = false, className = "", onNavigate }: ArtbufinLogoProps) {
   const id = useId();
-  const ref = useDrawing(animate, 0, 10000);
+  const ref = useDrawing(animate);
   const mark = (
     <svg ref={ref} aria-hidden="true" className={`${styles.svg} ${className}`}
       viewBox="0 0 236 67" style={{ height }}>

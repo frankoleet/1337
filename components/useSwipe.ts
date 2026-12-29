@@ -1,7 +1,8 @@
-import { useEffect, useRef, type TouchEvent as ReactTouchEvent } from "react";
+import { useEffect, useRef, type MouseEvent, type TouchEvent as ReactTouchEvent } from "react";
 
 export function useSwipe<T extends HTMLElement>(move: (delta: number) => void, enabled = true) {
   const ref = useRef<T>(null);
+  const suppressClick = useRef(false);
   const start = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -23,7 +24,14 @@ export function useSwipe<T extends HTMLElement>(move: (delta: number) => void, e
 
   return {
     ref,
+    onClickCapture(event: MouseEvent) {
+      if (!suppressClick.current || event.detail === 0) return;
+      suppressClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
     onTouchStart(event: ReactTouchEvent) {
+      suppressClick.current = false;
       const point = event.touches[0];
       start.current = enabled && event.touches.length === 1
         ? { x: point.clientX, y: point.clientY }
@@ -39,6 +47,7 @@ export function useSwipe<T extends HTMLElement>(move: (delta: number) => void, e
       const dy = point.clientY - start.current.y;
       start.current = null;
       if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
+        suppressClick.current = true;
         move(dx < 0 ? 1 : -1);
       }
     },

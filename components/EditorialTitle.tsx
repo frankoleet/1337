@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BrushStroke } from "./BrushStroke";
 
 type EditorialTitleProps = {
@@ -8,6 +9,7 @@ type EditorialTitleProps = {
   /** Compact variant for artwork detail page and mobile */
   variant?: "hero" | "detail";
   showFlick?: boolean;
+  aside?: ReactNode;
   className?: string;
 };
 
@@ -37,15 +39,21 @@ export function EditorialTitle({
   as: Tag = "h1",
   variant = "hero",
   showFlick = true,
+  aside,
   className = "",
 }: EditorialTitleProps) {
   if (singleItalic) {
     const tier = getLengthTier([title]);
     return (
       <Tag
-        className={`editorial-title editorial-title--${variant} editorial-title--${tier} editorial-title--single ${tier === "long" ? "et-wide" : ""} ${className}`}
+        className={`editorial-title editorial-title--${variant} editorial-title--${tier} editorial-title--single ${tier === "long" ? "et-wide" : ""} ${aside ? "et-has-aside" : ""} ${className}`}
       >
         <span className="et-line et-italic et-italic-single">
+          {aside && (
+            <span className="et-aside et-aside--single" aria-hidden="true">
+              {aside}
+            </span>
+          )}
           {title}
           {showFlick && <BrushStroke variant="flick" className="et-flick" draw />}
         </span>
@@ -58,17 +66,25 @@ export function EditorialTitle({
 
   return (
     <Tag
-      className={`editorial-title editorial-title--${variant} editorial-title--${tier} ${className}`}
+      className={`editorial-title editorial-title--${variant} editorial-title--${tier} ${aside ? "et-has-aside" : ""} ${className}`}
     >
-      <span className="et-line et-regular">{lines[0]}</span>{" "}
+      <span className="et-line et-regular">
+        {aside && (
+          <span
+            className={`et-aside ${lines[1] ? "et-aside--first" : "et-aside--single"}`}
+            aria-hidden="true"
+          >
+            {aside}
+          </span>
+        )}
+        {lines[0]}
+        {!lines[1] && showFlick && <BrushStroke variant="flick" className="et-flick" draw />}
+      </span>{" "}
       {lines[1] && (
         <span className="et-line et-italic">
           {lines[1]}
           {showFlick && <BrushStroke variant="flick" className="et-flick" draw />}
         </span>
-      )}
-      {!lines[1] && showFlick && (
-        <BrushStroke variant="flick" className="et-flick et-flick-inline" draw />
       )}
     </Tag>
   );

@@ -14,7 +14,7 @@ export default function NotFound() {
         variant="detail"
         showFlick
       />
-      <Link href="/painting" className="editorial-underline-link">
+      <Link href="/" className="editorial-underline-link">
         <span>Вернуться к работам</span>
         <Arrow direction="right" />
         <BrushStroke variant="underline" className="link-brush" />

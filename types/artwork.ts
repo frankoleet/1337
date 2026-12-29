@@ -20,7 +20,18 @@ export type SketchId =
   | "pitcher"
   | "briefcase"
   | "stylus"
-  | "frame";
+  | "frame"
+  | "hand"
+  | "mask"
+  | "window"
+  | "profile"
+  | "sunset"
+  | "jellyfish"
+  | "guitar"
+  | "moon"
+  | "spiral"
+  | "doll"
+  | "squid";
 
 export type GalleryFrame = {
   src: string;

@@ -109,9 +109,14 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
       lastTap.current = null;
       stageRef.current?.classList.remove("is-backdrop");
       setLightboxOpen(true);
-      if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
+      if (dialogRef.current && !dialogRef.current.open) {
+        if (history.state?.artbufinPhoto !== artwork.slug) {
+          history.pushState({ artbufinPhoto: artwork.slug }, "", location.href);
+        }
+        dialogRef.current.showModal();
+      }
     },
-    [cancelAnims, index, resetZoom],
+    [artwork.slug, cancelAnims, index, resetZoom],
   );
 
   useLayoutEffect(() => {
@@ -204,6 +209,19 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
     };
   }, [cancelAnims, computeOriginTransform, index, mode, offset.x, offset.y, resetZoom, zoom]);
 
+  // Keep the browser Back gesture inside the artwork while the photo is open.
+  useEffect(() => {
+    function syncHistory() {
+      if (history.state?.artbufinPhoto === artwork.slug) {
+        if (!dialogRef.current?.open) openLightbox();
+      } else if (dialogRef.current?.open) {
+        closeLightbox();
+      }
+    }
+    window.addEventListener("popstate", syncHistory);
+    return () => window.removeEventListener("popstate", syncHistory);
+  }, [artwork.slug, closeLightbox, openLightbox]);
+
   // Clamp offset so panning feels bounded and smooth
   const clampOffset = useCallback((nextZoom: number, x: number, y: number): Offset => {
     const { width, height } = stageSize.current;
@@ -249,12 +267,20 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
 
     function onWheel(event: WheelEvent) {
       event.preventDefault();
-      adjust(event.deltaY > 0 ? -.25 : .25);
+      if (!event.deltaY || !el) return;
+      const next = Math.min(4, Math.max(1, scale.current + (event.deltaY > 0 ? -.25 : .25)));
+      const factor = next / scale.current;
+      const rect = el.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      scale.current = next;
+      setZoom(next);
+      setOffset((pos) => clampOffset(next, x - (x - pos.x) * factor, y - (y - pos.y) * factor));
     }
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [lightboxOpen, adjust]);
+  }, [lightboxOpen, clampOffset]);
 
   // Lock viewport scroll on <html> (not <body>) so sticky header doesn't jump
   // when html has overflow-x: clip, and compensate scrollbar width.
@@ -339,9 +365,10 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
   }
 
   function pinchCenter(touches: React.TouchList) {
+    const bounds = stageRef.current!.getBoundingClientRect();
     return {
-      x: (touches[0].clientX + touches[1].clientX) / 2 - window.innerWidth / 2,
-      y: (touches[0].clientY + touches[1].clientY) / 2 - window.innerHeight / 2,
+      x: (touches[0].clientX + touches[1].clientX) / 2 - bounds.left - bounds.width / 2,
+      y: (touches[0].clientY + touches[1].clientY) / 2 - bounds.top - bounds.height / 2,
     };
   }
 
@@ -390,6 +417,12 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
 
   function onTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
     touchTime.current = performance.now();
+    if (event.touches.length === 1 && pinchRef.current) {
+      const finger = event.touches[0];
+      dragRef.current = { x: finger.clientX, y: finger.clientY, ox: offset.x, oy: offset.y };
+      pinchRef.current = null;
+      return;
+    }
     pinchRef.current = null;
     dragRef.current = null;
     if (swipeStartRef.current && event.changedTouches.length === 1) {
@@ -409,6 +442,8 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
         }
       } else if (zoom <= 1 && gallery.length > 1 && Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
         move(dx < 0 ? 1 : -1);
+      } else if (zoom <= 1 && dy > Math.max(74, Math.abs(dx) * 1.7)) {
+        closeLightbox();
       }
     }
     swipeStartRef.current = null;
@@ -528,6 +563,8 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
           closeLightbox();
         }}
         onClose={() => {
+          if (dialogRef.current?.open) return;
+          if (history.state?.artbufinPhoto === artwork.slug) history.back();
           closingRef.current = false;
           cancelAnims();
           setLightboxOpen(false);
@@ -537,6 +574,8 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
           if (event.target === event.currentTarget) closeLightbox();
         }}
         onKeyDown={(event) => {
+          if (["ArrowRight", "ArrowLeft", "+", "=", "-", "0"].includes(event.key)) event.preventDefault();
+          if (event.key === "0") resetZoom();
           if (event.key === "ArrowRight") move(1);
           if (event.key === "ArrowLeft") move(-1);
           if (event.key === "+" || event.key === "=") adjust(.5);
@@ -558,7 +597,10 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
             >
               −
             </button>
-            <span className="lightbox-zoom-pct">{Math.round(zoom * 100)}%</span>
+            <button type="button" className="lightbox-zoom-pct" disabled={zoom === 1}
+              aria-label="Вернуть исходный масштаб" title="Вернуть исходный масштаб" onClick={resetZoom}>
+              {Math.round(zoom * 100)}%
+            </button>
             <button
               type="button"
               className="lightbox-tool-btn"
@@ -651,7 +693,8 @@ export function ArtworkDetailViewer({ artwork }: ArtworkDetailViewerProps) {
             </>
           ) : (
             <span className="lightbox-hint">
-              Колесо мыши или жест двумя пальцами для увеличения · клик по фону или Esc — закрыть
+              <span className="hint-desktop">Двойной клик — масштаб · Esc — закрыть</span>
+              <span className="hint-touch">Двойное касание — масштаб · Смахните вниз, чтобы закрыть</span>
             </span>
           )}
         </div>

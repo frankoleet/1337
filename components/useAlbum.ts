@@ -18,10 +18,25 @@ export function useAlbumKeys(move: (delta: number) => void, enabled = true) {
       if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input,textarea,select,[contenteditable]") ||
+      if (target?.closest("input,textarea,select,[contenteditable],.digital-catalog,.site-footer") ||
           document.querySelector("dialog[open], .mobile-drawer.is-open")) return;
+      const delta = event.key === "ArrowRight" ? 1 : -1;
+      const tabs = target?.closest('[role="tablist"]');
+      if (tabs) {
+        const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+        const current = buttons.findIndex((button) => button === target);
+        if (current !== -1) {
+          event.preventDefault();
+          const next = buttons[(current + delta + buttons.length) % buttons.length];
+          next.focus({ preventScroll: true });
+          next.click();
+          return;
+        }
+      }
+      const stage = document.querySelector(".stage-section");
+      if (stage && stage.getBoundingClientRect().bottom < 0) return;
       event.preventDefault();
-      move(event.key === "ArrowRight" ? 1 : -1);
+      move(delta);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

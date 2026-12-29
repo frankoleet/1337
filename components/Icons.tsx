@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export function Arrow({
   direction = "right",
@@ -48,18 +48,119 @@ export function Arrow({
   );
 }
 
-export function Telegram({ className = "" }: { className?: string }) {
+export function Telegram() {
+  return (
+    <svg
+      className="icon-tg"
+      aria-hidden="true"
+      focusable="false"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2.08 9.04 17.6 2.64c.56-.23.97.1.84.76l-2.91 13.4c-.12.52-.46.7-.91.38l-6-4.43 5.9-5.63-8.32 4.2-4.11-1.3c-.62-.2-.59-.75-.01-.98Z" />
+      <path d="m6.2 11.32 1.56 5.3 2.95-2.3" />
+    </svg>
+  );
+}
+
+function LineIcon({ children }: { children: ReactNode }) {
   return (
     <svg
       aria-hidden="true"
-      className={`icon-tg ${className}`}
-      width="15"
-      height="15"
+      width="21"
+      height="21"
       viewBox="0 0 24 24"
-      fill="currentColor"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M21.8 3.2c-.4-.3-1-.2-1.7 0L2.4 10.1c-1.6.7-1.5 1.6-.3 2l4.5 1.4 10.6-6.7c.5-.3.9 0 .5.4l-8.5 7.7-.3 4.5c.5 0 .7-.2 1-.5l2.2-2.1 4.7 3.5c1 .6 1.7.3 2-.9L22 5.1c.2-1 .1-1.6-.2-1.9Z" />
+      {children}
     </svg>
+  );
+}
+
+export function FileImageIcon() {
+  return (
+    <LineIcon>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6" />
+      <circle cx="9" cy="11" r="1.2" />
+      <path d="m4 19 4-4 2 2 5-5 5 5" />
+    </LineIcon>
+  );
+}
+
+export function ShareIcon() {
+  return (
+    <LineIcon>
+      <path d="M12 15V2m-5 5 5-5 5 5M8 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-3" />
+    </LineIcon>
+  );
+}
+
+export function LinkIcon() {
+  return (
+    <LineIcon>
+      <path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8.5 15.5l7-7" />
+    </LineIcon>
+  );
+}
+
+export function CheckIcon() {
+  return <LineIcon><path d="m4 12 5 5L20 6" /></LineIcon>;
+}
+
+export function GridIcon() {
+  return (
+    <LineIcon>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </LineIcon>
+  );
+}
+
+export function PortraitIcon() {
+  return (
+    <LineIcon>
+      <ellipse cx="12" cy="7.5" rx="4.2" ry="4.8" />
+      <path d="M3.5 21c.4-4.2 3.7-6.2 8.5-6.2s8.1 2 8.5 6.2" />
+    </LineIcon>
+  );
+}
+
+export function MaskIcon() {
+  return (
+    <LineIcon>
+      <path d="M3.5 4.5q8.5 3.5 17 0v5C20.5 16 15 21 12 21S3.5 16 3.5 9.5z" />
+      <path d="M7 11q1.25-1.5 2.5 0m5 0q1.25-1.5 2.5 0m-7.5 4q2.5 2.6 5 0" />
+    </LineIcon>
+  );
+}
+
+export function LandscapeIcon() {
+  return (
+    <LineIcon>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <circle cx="8" cy="9.5" r="1.6" />
+      <path d="m3 18 4.5-4.5 3 3 6-6 5 5" />
+    </LineIcon>
+  );
+}
+
+export function PencilIcon() {
+  return (
+    <LineIcon>
+      <path d="M3 20.8 4.3 16 16.7 3.6a1.8 1.8 0 0 1 2.5 0l1.2 1.2a1.8 1.8 0 0 1 0 2.5L8 19.7 3 20.8ZM14.7 5.7l3.6 3.6M4.3 16 8 19.7M12 21q4.5-1.4 9-.4" />
+    </LineIcon>
   );
 }
 

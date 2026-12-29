@@ -7,8 +7,10 @@ import "@fontsource/lora/400.css";
 import "@fontsource/lora/500.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PageTransition } from "@/components/PageTransition";
 import { SITE } from "@/data/artworks";
 import "./globals.css";
+import "./gallery.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || SITE.defaultSiteUrl;
 
@@ -34,33 +36,33 @@ export const metadata: Metadata = {
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   title: {
-    default: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    default: "Artbufin — цифровая иллюстрация и живопись на холсте",
     template: "%s | Artbufin",
   },
   description:
-    "Персональная галерея Artbufin: оригинальные картины маслом на холсте и цифровые иллюстрации на заказ.",
+    "Персональная галерея Artbufin: цифровые иллюстрации на заказ и оригинальные картины маслом на холсте.",
   openGraph: {
     type: "website",
     locale: "ru_RU",
     siteName: "Artbufin",
-    title: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    title: "Artbufin — цифровая иллюстрация и живопись на холсте",
     description:
-      "Авторские картины маслом на холсте и цифровые иллюстрации на заказ.",
+      "Цифровые иллюстрации на заказ и авторские картины маслом на холсте.",
     images: [
       {
-        url: "/img/pic5.jpg",
-        width: 806,
-        height: 931,
-        alt: "Ветры Востока — картина Artbufin",
+        url: "/portfolio/pw-256-1.jpg",
+        width: 2000,
+        height: 2000,
+        alt: "Тень в руках — цифровая иллюстрация Artbufin",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Artbufin — живопись на холсте и цифровая иллюстрация",
+    title: "Artbufin — цифровая иллюстрация и живопись на холсте",
     description:
-      "Авторские картины маслом на холсте и цифровые иллюстрации на заказ.",
-    images: ["/img/pic5.jpg"],
+      "Цифровые иллюстрации на заказ и авторские картины маслом на холсте.",
+    images: ["/portfolio/pw-256-1.jpg"],
   },
 };
 
@@ -85,7 +87,7 @@ export default function RootLayout({
           Перейти к содержанию
         </a>
         <Header />
-        {children}
+        <PageTransition>{children}</PageTransition>
         <Footer />
       </body>
     </html>
